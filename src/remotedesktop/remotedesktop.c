@@ -491,7 +491,7 @@ static int method_remotedesktop_notify_pointer_motion_absolute(
 	zwlr_virtual_pointer_v1_motion_absolute(sess->remotedesktop_data.virtual_pointer,
 		get_timestamp_ms(&sess->remotedesktop_data),
 		wl_fixed_from_double(x), wl_fixed_from_double(y),
-		output->width, output->height);
+		wl_fixed_from_int(output->width), wl_fixed_from_int(output->height));
 	zwlr_virtual_pointer_v1_frame(sess->remotedesktop_data.virtual_pointer);
 
 	return 0;
@@ -638,6 +638,10 @@ static int method_remotedesktop_notify_pointer_axis(sd_bus_message *msg,
 	struct zwlr_virtual_pointer_v1 *pointer = sess->remotedesktop_data.virtual_pointer;
 	uint32_t t = get_timestamp_ms(&sess->remotedesktop_data);
 
+	// Reset each axis default due bug in wlroots: https://gitlab.freedesktop.org/wlroots/wlroots/-/merge_requests/4980
+	zwlr_virtual_pointer_v1_axis_stop(pointer, t, WL_POINTER_AXIS_VERTICAL_SCROLL);
+	zwlr_virtual_pointer_v1_axis_source(pointer, WL_POINTER_AXIS_SOURCE_CONTINUOUS);
+	zwlr_virtual_pointer_v1_axis_stop(pointer, t, WL_POINTER_AXIS_HORIZONTAL_SCROLL);
 	zwlr_virtual_pointer_v1_axis_source(pointer, WL_POINTER_AXIS_SOURCE_CONTINUOUS);
 	zwlr_virtual_pointer_v1_axis(pointer, t, WL_POINTER_AXIS_VERTICAL_SCROLL,
 			wl_fixed_from_double(dy));
